@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}Admission Form - Al Zainab Science Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit"></i> Admission Application Form</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admission') }}" id="admissionForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Personal Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2"><i class="fas fa-user"></i> Personal Information</h5>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.student_name.label(class="form-label") }}
+                                {{ form.student_name(class="form-control", placeholder="Enter full name") }}
+                                {% if form.student_name.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.student_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.father_name.label(class="form-label") }}
+                                {{ form.father_name(class="form-control", placeholder="Enter father's name") }}
+                                {% if form.father_name.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.father_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.date_of_birth.label(class="form-label") }}
+                                {{ form.date_of_birth(class="form-control", placeholder="DD/MM/YYYY") }}
+                                {% if form.date_of_birth.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.date_of_birth.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.religion.label(class="form-label") }}
+                                {{ form.religion(class="form-control", placeholder="Enter religion") }}
+                                {% if form.religion.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.religion.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.gender.label(class="form-label") }}
+                                {{ form.gender(class="form-select") }}
+                                {% if form.gender.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.gender.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.phone_number.label(class="form-label") }}
+                                {{ form.phone_number(class="form-control", placeholder="e.g., 03001234567") }}
+                                {% if form.phone_number.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.phone_number.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                {{ form.address.label(class="form-label") }}
+                                {{ form.address(class="form-control", rows="3", placeholder="Enter complete address") }}
+                                {% if form.address.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.address.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Academic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2"><i class="fas fa-graduation-cap"></i> Academic Information</h5>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.school_name.label(class="form-label") }}
+                                {{ form.school_name(class="form-control", placeholder="Current/Previous school name") }}
+                                {% if form.school_name.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.school_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.student_class.label(class="form-label") }}
+                                {{ form.student_class(class="form-select") }}
+                                {% if form.student_class.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.student_class.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.group.label(class="form-label") }}
+                                {{ form.group(class="form-select") }}
+                                {% if form.group.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.group.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.admission_date.label(class="form-label") }}
+                                {{ form.admission_date(class="form-control", placeholder="DD/MM/YYYY") }}
+                                {% if form.admission_date.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.admission_date.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.roll_number.label(class="form-label") }}
+                                {{ form.roll_number(class="form-control", placeholder="e.g., 2024001") }}
+                                {% if form.roll_number.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.roll_number.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="text-muted">Choose a unique roll number</small>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Subjects Selection -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="border-bottom pb-2"><i class="fas fa-book"></i> Subjects Selection</h5>
+                                    <button type="button" class="btn btn-success btn-sm" id="addSubjectBtn">
+                                        <i class="fas fa-plus"></i> Add Subject
+                                    </button>
+                                </div>
+                                <p class="text-muted">Add at least 3 subjects. Click "Add Subject" for more fields (Max: 30).</p>
+                            </div>
+                            
+                            <!-- Initial Subject Fields -->
+                            <div class="col-md-6 mb-3 subject-field">
+                                <label class="form-label">Subject 1 *</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="subjects[]" placeholder="e.g., Mathematics" required>
+                                    <button type="button" class="btn btn-outline-danger remove-subject" disabled>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 subject-field">
+                                <label class="form-label">Subject 2 *</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="subjects[]" placeholder="e.g., Physics" required>
+                                    <button type="button" class="btn btn-outline-danger remove-subject" disabled>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 subject-field">
+                                <label class="form-label">Subject 3 *</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="subjects[]" placeholder="e.g., Chemistry" required>
+                                    <button type="button" class="btn btn-outline-danger remove-subject">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Dynamic subjects will be added here -->
+                            <div id="additionalSubjects"></div>
+                            
+                            <div class="col-12">
+                                <small class="text-muted" id="subjectCount">Total Subjects: 3</small>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Submit -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6><i class="fas fa-info-circle"></i> Important Information</h6>
+                                    <ul class="mb-0">
+                                        <li>This is an admission request form</li>
+                                        <li>Your application will be reviewed by administration</li>
+                                        <li>You will receive a 4-digit password upon submission</li>
+                                        <li>Keep your roll number and password safe for student portal access</li>
+                                        <li>Contact academy for any assistance</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-paper-plane"></i> Submit Admission Form
+                                    </button>
+                                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 600;
+    }
+    .card-header h4 {
+        font-weight: 600;
+    }
+    .subject-field .input-group {
+        flex-wrap: nowrap;
+    }
+    .remove-subject {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let subjectCount = 3;
+    const maxSubjects = 30;  // Maximum 30 subjects
+    const additionalSubjects = document.getElementById('additionalSubjects');
+    const subjectCountDisplay = document.getElementById('subjectCount');
+    const addSubjectBtn = document.getElementById('addSubjectBtn');
+
+    // Update subject count display
+    function updateSubjectCount() {
+        subjectCountDisplay.textContent = `Total Subjects: ${subjectCount}`;
+        
+        // Disable add button if max subjects reached
+        if (subjectCount >= maxSubjects) {
+            addSubjectBtn.disabled = true;
+            addSubjectBtn.classList.add('btn-secondary');
+            addSubjectBtn.classList.remove('btn-success');
+            addSubjectBtn.innerHTML = '<i class="fas fa-ban"></i> Maximum Reached (30)';
+        } else {
+            addSubjectBtn.disabled = false;
+            addSubjectBtn.classList.add('btn-success');
+            addSubjectBtn.classList.remove('btn-secondary');
+            addSubjectBtn.innerHTML = '<i class="fas fa-plus"></i> Add Subject';
+        }
+    }
+
+    // Add new subject field
+    addSubjectBtn.addEventListener('click', function() {
+        if (subjectCount < maxSubjects) {
+            subjectCount++;
+            const newSubject = document.createElement('div');
+            newSubject.className = 'col-md-6 mb-3 subject-field';
+            newSubject.innerHTML = `
+                <label class="form-label">Subject ${subjectCount}</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" name="subjects[]" placeholder="e.g., Additional Subject">
+                    <button type="button" class="btn btn-outline-danger remove-subject">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            additionalSubjects.appendChild(newSubject);
+            updateSubjectCount();
+            
+            // Add event listener to new remove button
+            newSubject.querySelector('.remove-subject').addEventListener('click', function() {
+                if (subjectCount > 3) {
+                    newSubject.remove();
+                    subjectCount--;
+                    updateSubjectCount();
+                    renumberSubjects();
+                }
+            });
+        }
+    });
+
+    // Remove subject field
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-subject') || 
+            e.target.closest('.remove-subject')) {
+            const removeBtn = e.target.classList.contains('remove-subject') ? 
+                e.target : e.target.closest('.remove-subject');
+            const subjectField = removeBtn.closest('.subject-field');
+            
+            if (subjectCount > 3) {
+                subjectField.remove();
+                subjectCount--;
+                updateSubjectCount();
+                renumberSubjects();
+            }
+        }
+    });
+
+    // Renumber subjects after removal
+    function renumberSubjects() {
+        const subjectFields = document.querySelectorAll('.subject-field');
+        subjectFields.forEach((field, index) => {
+            const label = field.querySelector('label');
+            const isRequired = index < 3;
+            label.textContent = `Subject ${index + 1}${isRequired ? ' *' : ''}`;
+            
+            const input = field.querySelector('input');
+            input.required = isRequired;
+            
+            // Update remove button state for first 3 subjects
+            const removeBtn = field.querySelector('.remove-subject');
+            if (index < 2) {
+                removeBtn.disabled = true;
+                removeBtn.classList.add('disabled');
+            } else {
+                removeBtn.disabled = false;
+                removeBtn.classList.remove('disabled');
+            }
+        });
+    }
+
+    // Form validation
+    document.getElementById('admissionForm').addEventListener('submit', function(e) {
+        const subjectInputs = document.querySelectorAll('input[name="subjects[]"]');
+        const filledSubjects = Array.from(subjectInputs).filter(input => input.value.trim() !== '');
+        
+        if (filledSubjects.length < 3) {
+            e.preventDefault();
+            alert('Please fill at least 3 subjects!');
+            return false;
+        }
+        
+        // Check for duplicate subjects
+        const subjects = filledSubjects.map(input => input.value.trim().toLowerCase());
+        const uniqueSubjects = new Set(subjects);
+        
+        if (subjects.length !== uniqueSubjects.size) {
+            e.preventDefault();
+            alert('Duplicate subjects found! Please enter unique subject names.');
+            return false;
+        }
+    });
+
+    // Initialize
+    updateSubjectCount();
+});
+</script>
+{% endblock %}

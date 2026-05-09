@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Check Result - Al Zainab Science Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Result Search Form -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-search"></i> Check Your Result</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('results') }}">
+                        <div class="mb-3">
+                            <label for="roll_number" class="form-label">Enter Roll Number</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="roll_number" name="roll_number" 
+                                       placeholder="e.g., 2024001" required
+                                       value="{{ request.form.roll_number if request.form }}">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Result Display -->
+    {% if student %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <!-- Student Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-graduate"></i> Student Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th width="40%">Student Name:</th>
+                                    <td>{{ student.student_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Father Name:</th>
+                                    <td>{{ student.father_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Roll Number:</th>
+                                    <td>{{ student.roll_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Class:</th>
+                                    <td>{{ student.student_class }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th width="40%">Group:</th>
+                                    <td>{{ student.group }}</td>
+                                </tr>
+                                <tr>
+                                    <th>School:</th>
+                                    <td>{{ student.school_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Admission Date:</th>
+                                    <td>{{ student.admission_date }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td>{{ student.phone_number }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Information -->
+            {% if subjects %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-book"></i> Registered Subjects</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for subject in subjects %}
+                        <div class="col-md-3 mb-2">
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-book-open"></i> {{ subject.subject_name }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Test Results -->
+            {% if test_results %}
+                {% for test in test_results %}
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                            <i class="fas fa-file-alt"></i> {{ test.test_name }} - {{ test.test_date }}
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Subject-wise Marks -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Marks Obtained</th>
+                                        <th>Total Marks</th>
+                                        <th>Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in test.results %}
+                                    <tr>
+                                        <td>{{ result.subject_name }}</td>
+                                        <td>{{ result.marks_obtained }}</td>
+                                        <td>{{ result.total_marks }}</td>
+                                        <td>{{ "%.2f"|format((result.marks_obtained / result.total_marks * 100)) }}%</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-success">
+                                    <tr>
+                                        <th>Total</th>
+                                        <th>{{ test.total_obtained }}</th>
+                                        <th>{{ test.total_max }}</th>
+                                        <th>{{ "%.2f"|format(test.percentage) }}%</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3">Overall Grade</th>
+                                        <th class="fw-bold">{{ test.grade }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                        <h4>No Results Available</h4>
+                        <p class="text-muted">No published results found for this student.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% elif request.method == 'POST' %}
+    <!-- No Student Found -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4>Student Not Found</h4>
+                    <p class="text-muted">
+                        No student found with the provided roll number, or admission is not approved yet.
+                    </p>
+                    <a href="{{ url_for('results') }}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Try Again
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Instructions -->
+    {% if not student and request.method == 'GET' %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Enter your roll number to check your result</li>
+                        <li>Results are only available for approved admissions</li>
+                        <li>If you face any issue, contact academy administration</li>
+                        <li>For student portal access, use Student Login</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

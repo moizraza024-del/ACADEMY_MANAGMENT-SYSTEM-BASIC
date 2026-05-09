@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Al Zainab Science Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h3>
+                            <p class="text-muted mb-0">Welcome to Al Zainab Science Academy Management System</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="btn-group">
+                                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row dashboard-stats mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <i class="fas fa-user-graduate fa-2x"></i>
+                    <h4>{{ total_students }}</h4>
+                    <p>Total Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <i class="fas fa-file-alt fa-2x"></i>
+                    <h4>{{ total_tests }}</h4>
+                    <p>Total Tests</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x"></i>
+                    <h4>{{ pending_admissions }}</h4>
+                    <p>Pending Admissions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                    <h4>{{ (total_students / 100 * 100)|round|int }}%</h4>
+                    <p>System Active</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('pending_admissions') }}" class="btn btn-outline-warning w-100 h-100 py-3">
+                                <i class="fas fa-user-plus fa-2x mb-2"></i><br>
+                                Pending Admissions<br>
+                                <span class="badge bg-warning text-dark">{{ pending_admissions }}</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('enter_marks') }}" class="btn btn-outline-primary w-100 h-100 py-3">
+                                <i class="fas fa-edit fa-2x mb-2"></i><br>
+                                Enter Marks
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('manage_tests') }}" class="btn btn-outline-success w-100 h-100 py-3">
+                                <i class="fas fa-file-alt fa-2x mb-2"></i><br>
+                                Manage Tests
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('manage_students') }}" class="btn btn-outline-info w-100 h-100 py-3">
+                                <i class="fas fa-users fa-2x mb-2"></i><br>
+                                Manage Students
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Sections -->
+    <div class="row">
+        <!-- Student Management -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Student Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('pending_admissions') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clock text-warning"></i>
+                            Pending Admission Requests
+                            <span class="badge bg-warning float-end">{{ pending_admissions }}</span>
+                        </a>
+                        <a href="{{ url_for('manage_students') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-check text-success"></i>
+                            Approved Students
+                            <span class="badge bg-success float-end">{{ total_students }}</span>
+                        </a>
+                        <a href="{{ url_for('admission') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-plus text-info"></i>
+                            New Admission Form
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test & Result Management -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-alt"></i> Test & Result Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('manage_tests') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cog text-primary"></i>
+                            Manage Test Sessions
+                        </a>
+                        <a href="{{ url_for('enter_marks') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-edit text-info"></i>
+                            Enter Student Marks
+                        </a>
+                        <a href="{{ url_for('grade_settings') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar text-warning"></i>
+                            Grade Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Management -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> System Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('grade_settings') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-graduation-cap text-success"></i>
+                            Grade Configuration
+                        </a>
+                        <a href="{{ url_for('manage_users') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-shield text-primary"></i>
+                            Manage Admin Users
+                        </a>
+                        <a href="{{ url_for('results') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-search text-secondary"></i>
+                            Public Result Check
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <small class="text-muted">Today</small><br>
+                            <i class="fas fa-info-circle text-info"></i>
+                            System is running smoothly
+                        </div>
+                        <div class="list-group-item">
+                            <small class="text-muted">Always</small><br>
+                            <i class="fas fa-shield-alt text-success"></i>
+                            Security protocols active
+                        </div>
+                        <div class="list-group-item">
+                            <small class="text-muted">Welcome</small><br>
+                            <i class="fas fa-user text-primary"></i>
+                            Admin panel accessed successfully
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-stats .card {
+        transition: transform 0.2s;
+    }
+    .dashboard-stats .card:hover {
+        transform: translateY(-5px);
+    }
+    .list-group-item {
+        border: none;
+        border-bottom: 1px solid #eee;
+    }
+    .list-group-item:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}

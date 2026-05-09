@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Grade Settings - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-chart-bar"></i> Grade Settings</h3>
+                            <p class="text-muted mb-0">Configure grade ranges for automatic grade calculation</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Dashboard
+                            </a>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addGradeModal">
+                                <i class="fas fa-plus"></i> Add Grade
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Grade Settings -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Current Grade Settings</h5>
+                </div>
+                <div class="card-body">
+                    {% if grade_settings %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Grade</th>
+                                    <th>Minimum %</th>
+                                    <th>Maximum %</th>
+                                    <th>Range</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for grade in grade_settings %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge bg-success fs-6">{{ grade.grade_name }}</span>
+                                    </td>
+                                    <td>{{ grade.min_percentage }}%</td>
+                                    <td>{{ grade.max_percentage }}%</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar 
+                                                {% if grade.grade_name == 'A+' %}bg-success
+                                                {% elif grade.grade_name == 'A' %}bg-primary
+                                                {% elif grade.grade_name == 'B' %}bg-info
+                                                {% elif grade.grade_name == 'C' %}bg-warning
+                                                {% elif grade.grade_name == 'D' %}bg-orange
+                                                {% else %}bg-danger{% endif %}" 
+                                                style="width: {{ (grade.max_percentage - grade.min_percentage) }}%">
+                                                {{ grade.min_percentage }}% - {{ grade.max_percentage }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Active
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-warning"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editGradeModal{{ grade.id }}">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button type="button" class="btn btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteGradeModal{{ grade.id }}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Edit Grade Modal -->
+                                <div class="modal fade" id="editGradeModal{{ grade.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-warning text-dark">
+                                                <h5 class="modal-title">Edit Grade Setting</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="POST" action="{{ url_for('edit_grade_setting', grade_id=grade.id) }}">
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Grade Name</label>
+                                                        <input type="text" class="form-control" name="grade_name" 
+                                                               value="{{ grade.grade_name }}" required>
+                                                        <small class="text-muted">e.g., A+, A, B, C, D, F</small>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Minimum Percentage</label>
+                                                        <input type="number" step="0.01" class="form-control" 
+                                                               name="min_percentage" value="{{ grade.min_percentage }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Maximum Percentage</label>
+                                                        <input type="number" step="0.01" class="form-control" 
+                                                               name="max_percentage" value="{{ grade.max_percentage }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-warning">Update Grade</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Grade Modal -->
+                                <div class="modal fade" id="deleteGradeModal{{ grade.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete grade <strong>"{{ grade.grade_name }}"</strong>?</p>
+                                                <div class="alert alert-warning">
+                                                    <i class="fas fa-exclamation-triangle"></i> 
+                                                    This may affect existing result calculations.
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{{ url_for('delete_grade_setting', grade_id=grade.id) }}" style="display: inline;">
+                                                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-bar fa-4x text-muted mb-3"></i>
+                        <h4>No Grade Settings</h4>
+                        <p class="text-muted">No grade ranges have been configured yet.</p>
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addGradeModal">
+                            <i class="fas fa-plus"></i> Add First Grade
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Visualization -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Grade Distribution</h5>
+                </div>
+                <div class="card-body">
+                    {% if grade_settings %}
+                    <div class="grade-visualization">
+                        {% for grade in grade_settings %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-{% if grade.grade_name == 'A+' %}success{% elif grade.grade_name == 'A' %}primary{% elif grade.grade_name == 'B' %}info{% elif grade.grade_name == 'C' %}warning{% elif grade.grade_name == 'D' %}orange{% else %}danger{% endif %}">
+                                    {{ grade.grade_name }}
+                                </span>
+                                <small class="text-muted">{{ grade.min_percentage }}% - {{ grade.max_percentage }}%</small>
+                            </div>
+                            <div class="progress mt-1" style="height: 10px;">
+                                <div class="progress-bar 
+                                    {% if grade.grade_name == 'A+' %}bg-success
+                                    {% elif grade.grade_name == 'A' %}bg-primary
+                                    {% elif grade.grade_name == 'B' %}bg-info
+                                    {% elif grade.grade_name == 'C' %}bg-warning
+                                    {% elif grade.grade_name == 'D' %}bg-orange
+                                    {% else %}bg-danger{% endif %}" 
+                                    style="width: {{ (grade.max_percentage - grade.min_percentage) }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Grade Summary -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6>Grade Summary:</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><strong>Total Grades:</strong> {{ grade_settings|length }}</li>
+                            <li><strong>Highest Grade:</strong> {{ grade_settings[0].grade_name if grade_settings }}</li>
+                            <li><strong>Lowest Grade:</strong> {{ grade_settings[-1].grade_name if grade_settings }}</li>
+                            <li><strong>Passing Grade:</strong> {% for g in grade_settings %}{% if g.min_percentage >= 50 %}{{ g.grade_name }}{% break %}{% endif %}{% endfor %}+</li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Configure grade ranges to see visualization</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Setup</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('setup_default_grades') }}">
+                        <p class="text-muted">Use predefined grade system:</p>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-magic"></i> Setup Default Grades
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Grade Modal -->
+    <div class="modal fade" id="addGradeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Add New Grade</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST" action="{{ url_for('add_grade_setting') }}">
+                    <div class="modal-body">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.grade_name.label(class="form-label") }}
+                            {{ form.grade_name(class="form-control", placeholder="e.g., A+, A, B, C, D, F") }}
+                            {% if form.grade_name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.grade_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.min_percentage.label(class="form-label") }}
+                            {{ form.min_percentage(class="form-control", placeholder="e.g., 80.0") }}
+                            {% if form.min_percentage.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.min_percentage.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.max_percentage.label(class="form-label") }}
+                            {{ form.max_percentage(class="form-control", placeholder="e.g., 89.9") }}
+                            {% if form.max_percentage.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.max_percentage.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            Ensure grade ranges don't overlap and cover 0-100% completely.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Add Grade</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Grade Settings Guide</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Best Practices:</h6>
+                            <ul>
+                                <li>Create non-overlapping ranges</li>
+                                <li>Cover complete 0-100% range</li>
+                                <li>Use standard grade names (A+, A, B, etc.)</li>
+                                <li>Set appropriate passing percentage (usually 50%)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Default Grade System:</h6>
+                            <ul>
+                                <li>A+: 90% - 100%</li>
+                                <li>A: 80% - 89.9%</li>
+                                <li>B: 70% - 79.9%</li>
+                                <li>C: 60% - 69.9%</li>
+                                <li>D: 50% - 59.9%</li>
+                                <li>F: 0% - 49.9%</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+    }
+    .badge {
+        font-size: 0.8em;
+    }
+    .progress {
+        border-radius: 5px;
+    }
+    .bg-orange {
+        background-color: #fd7e14 !important;
+    }
+    .grade-visualization .progress-bar {
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}

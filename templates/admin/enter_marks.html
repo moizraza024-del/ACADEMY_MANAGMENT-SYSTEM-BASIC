@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Enter Marks - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-edit"></i> Enter Student Marks</h3>
+                            <p class="text-muted mb-0">Enter and manage student marks for test sessions</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Dashboard
+                            </a>
+                            <a href="{{ url_for('manage_tests') }}" class="btn btn-info">
+                                <i class="fas fa-file-alt"></i> Manage Tests
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selection Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Select Test and Class</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('enter_marks') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                {{ form.test_session.label(class="form-label") }}
+                                {{ form.test_session(class="form-select") }}
+                                {% if form.test_session.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.test_session.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-5">
+                                {{ form.student_class.label(class="form-label") }}
+                                {{ form.student_class(class="form-select") }}
+                                {% if form.student_class.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.student_class.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-search"></i> Load Students
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marks Entry Form -->
+    {% if students and selected_test and selected_class %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users"></i> 
+                        Enter Marks for {{ selected_class }} - {{ selected_test.test_name }}
+                        <small class="float-end">Test Date: {{ selected_test.test_date }}</small>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('save_marks') }}">
+                        <input type="hidden" name="test_session_id" value="{{ selected_test.id }}">
+                        <input type="hidden" name="student_class" value="{{ selected_class }}">
+                        
+                        {% for student in students %}
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user-graduate"></i> 
+                                    {{ student.student_name }} 
+                                    <small class="text-muted">
+                                        (Roll No: {{ student.roll_number }}, Father: {{ student.father_name }})
+                                    </small>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <h6>Student Information</h6>
+                                        <table class="table table-sm table-bordered">
+                                            <tr><th>Roll No:</th><td>{{ student.roll_number }}</td></tr>
+                                            <tr><th>Class:</th><td>{{ student.student_class }}</td></tr>
+                                            <tr><th>Group:</th><td>{{ student.group }}</td></tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6>Enter Marks</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th>Subject</th>
+                                                        <th>Marks Obtained</th>
+                                                        <th>Total Marks</th>
+                                                        <th>Percentage</th>
+                                                        <th>Grade</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for subject in student.subjects %}
+                                                    <tr>
+                                                        <td>
+                                                            {{ subject.subject_name }}
+                                                            <input type="hidden" name="student_{{ student.id }}_subject_{{ loop.index }}" value="{{ subject.subject_name }}">
+                                                        </td>
+                                                        <td width="150">
+                                                            <input type="number" step="0.01" 
+                                                                   class="form-control form-control-sm marks-obtained" 
+                                                                   name="student_{{ student.id }}_obtained_{{ loop.index }}"
+                                                                   data-student="{{ student.id }}"
+                                                                   data-subject="{{ loop.index }}"
+                                                                   value="{{ get_existing_marks(student.id, selected_test.id, subject.subject_name).marks_obtained if get_existing_marks(student.id, selected_test.id, subject.subject_name) else '' }}">
+                                                        </td>
+                                                        <td width="150">
+                                                            <input type="number" step="0.01" 
+                                                                   class="form-control form-control-sm total-marks" 
+                                                                   name="student_{{ student.id }}_total_{{ loop.index }}"
+                                                                   data-student="{{ student.id }}"
+                                                                   data-subject="{{ loop.index }}"
+                                                                   value="{{ get_existing_marks(student.id, selected_test.id, subject.subject_name).total_marks if get_existing_marks(student.id, selected_test.id, subject.subject_name) else selected_test.total_marks }}">
+                                                        </td>
+                                                        <td class="percentage-cell" id="percentage_{{ student.id }}_{{ loop.index }}">
+                                                            {% if get_existing_marks(student.id, selected_test.id, subject.subject_name) %}
+                                                                {{ "%.2f"|format((get_existing_marks(student.id, selected_test.id, subject.subject_name).marks_obtained / get_existing_marks(student.id, selected_test.id, subject.subject_name).total_marks * 100)) }}%
+                                                            {% else %}
+                                                                0%
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="grade-cell" id="grade_{{ student.id }}_{{ loop.index }}">
+                                                            {% if get_existing_marks(student.id, selected_test.id, subject.subject_name) %}
+                                                                {{ get_existing_marks(student.id, selected_test.id, subject.subject_name).grade }}
+                                                            {% else %}
+                                                                -
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                                <tfoot class="table-secondary">
+                                                    <tr>
+                                                        <th>Total/Average</th>
+                                                        <th id="total_obtained_{{ student.id }}">0</th>
+                                                        <th id="total_marks_{{ student.id }}">0</th>
+                                                        <th id="overall_percentage_{{ student.id }}">0%</th>
+                                                        <th id="overall_grade_{{ student.id }}">-</th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> Save All Marks
+                            </button>
+                            <a href="{{ url_for('enter_marks') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif request.method == 'POST' %}
+    <!-- No Students Found -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h4>No Students Found</h4>
+                    <p class="text-muted">No approved students found for the selected class.</p>
+                    <a href="{{ url_for('enter_marks') }}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Try Again
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Instructions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Marks Entry Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Process:</h6>
+                            <ol>
+                                <li>Select test session and class</li>
+                                <li>System loads all students from that class</li>
+                                <li>Enter marks for each subject</li>
+                                <li>Percentage and grade auto-calculate</li>
+                                <li>Save all marks at once</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Features:</h6>
+                            <ul>
+                                <li>Auto-calculation of percentage and grade</li>
+                                <li>Existing marks are pre-filled for editing</li>
+                                <li>Real-time updates as you type</li>
+                                <li>Bulk save for efficiency</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Grade calculation function
+    function calculateGrade(percentage) {
+        if (percentage >= 90) return 'A+';
+        if (percentage >= 80) return 'A';
+        if (percentage >= 70) return 'B';
+        if (percentage >= 60) return 'C';
+        if (percentage >= 50) return 'D';
+        return 'F';
+    }
+
+    // Update calculations when marks change
+    function updateCalculations() {
+        const students = new Set();
+        
+        // Find all students
+        document.querySelectorAll('.marks-obtained').forEach(input => {
+            students.add(input.dataset.student);
+        });
+
+        // Calculate for each student
+        students.forEach(studentId => {
+            let totalObtained = 0;
+            let totalMarks = 0;
+            let subjectCount = 0;
+
+            // Calculate subject-wise
+            document.querySelectorAll(`.marks-obtained[data-student="${studentId}"]`).forEach((obtainedInput, index) => {
+                const obtained = parseFloat(obtainedInput.value) || 0;
+                const totalInput = document.querySelector(`.total-marks[data-student="${studentId}"][data-subject="${obtainedInput.dataset.subject}"]`);
+                const total = parseFloat(totalInput.value) || 0;
+
+                if (total > 0) {
+                    const percentage = (obtained / total) * 100;
+                    const grade = calculateGrade(percentage);
+
+                    // Update subject row
+                    document.getElementById(`percentage_${studentId}_${obtainedInput.dataset.subject}`).textContent = percentage.toFixed(2) + '%';
+                    document.getElementById(`grade_${studentId}_${obtainedInput.dataset.subject}`).textContent = grade;
+
+                    totalObtained += obtained;
+                    totalMarks += total;
+                    subjectCount++;
+                }
+            });
+
+            // Update student totals
+            const overallPercentage = totalMarks > 0 ? (totalObtained / totalMarks) * 100 : 0;
+            const overallGrade = calculateGrade(overallPercentage);
+
+            document.getElementById(`total_obtained_${studentId}`).textContent = totalObtained.toFixed(2);
+            document.getElementById(`total_marks_${studentId}`).textContent = totalMarks.toFixed(2);
+            document.getElementById(`overall_percentage_${studentId}`).textContent = overallPercentage.toFixed(2) + '%';
+            document.getElementById(`overall_grade_${studentId}`).textContent = overallGrade;
+        });
+    }
+
+    // Attach event listeners
+    document.querySelectorAll('.marks-obtained, .total-marks').forEach(input => {
+        input.addEventListener('input', updateCalculations);
+    });
+
+    // Initial calculation
+    updateCalculations();
+});
+</script>
+
+<style>
+    .table th {
+        font-weight: 600;
+    }
+    .form-control-sm {
+        min-width: 80px;
+    }
+    .percentage-cell, .grade-cell {
+        font-weight: 600;
+        vertical-align: middle;
+    }
+    .card-header.bg-light h6 {
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-users"></i> Manage Students</h3>
+                            <p class="text-muted mb-0">View and manage all approved students</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Dashboard
+                            </a>
+                            <a href="{{ url_for('pending_admissions') }}" class="btn btn-warning">
+                                <i class="fas fa-clock"></i> Pending Requests
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-2x"></i>
+                    <h4>{{ students|length }}</h4>
+                    <p>Total Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-male fa-2x"></i>
+                    <h4>{{ male_students }}</h4>
+                    <p>Male Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-female fa-2x"></i>
+                    <h4>{{ female_students }}</h4>
+                    <p>Female Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-graduation-cap fa-2x"></i>
+                    <h4>{{ science_students }}</h4>
+                    <p>Science Group</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-search"></i> Search & Filter Students</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Search by Name or Roll No</label>
+                            <input type="text" class="form-control" name="search" 
+                                   placeholder="Enter name or roll number..." 
+                                   value="{{ request.args.get('search', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Class</label>
+                            <select class="form-select" name="class_filter">
+                                <option value="">All Classes</option>
+                                <option value="9th" {% if request.args.get('class_filter') == '9th' %}selected{% endif %}>9th</option>
+                                <option value="10th" {% if request.args.get('class_filter') == '10th' %}selected{% endif %}>10th</option>
+                                <option value="11th Science" {% if request.args.get('class_filter') == '11th Science' %}selected{% endif %}>11th Science</option>
+                                <option value="11th Arts" {% if request.args.get('class_filter') == '11th Arts' %}selected{% endif %}>11th Arts</option>
+                                <option value="12th Science" {% if request.args.get('class_filter') == '12th Science' %}selected{% endif %}>12th Science</option>
+                                <option value="12th Arts" {% if request.args.get('class_filter') == '12th Arts' %}selected{% endif %}>12th Arts</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Group</label>
+                            <select class="form-select" name="group_filter">
+                                <option value="">All Groups</option>
+                                <option value="Science" {% if request.args.get('group_filter') == 'Science' %}selected{% endif %}>Science</option>
+                                <option value="Arts" {% if request.args.get('group_filter') == 'Arts' %}selected{% endif %}>Arts</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-filter"></i> Filter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Approved Students ({{ students|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if students %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Father Name</th>
+                                    <th>Class</th>
+                                    <th>Group</th>
+                                    <th>Phone</th>
+                                    <th>Admission Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <strong>{{ student.roll_number }}</strong>
+                                        <br><small class="text-muted">Pass: {{ student.password }}</small>
+                                    </td>
+                                    <td>{{ student.student_name }}</td>
+                                    <td>{{ student.father_name }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ student.student_class }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if student.group == 'Science' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ student.group }}
+                                        </span>
+                                    </td>
+                                    <td>{{ student.phone_number }}</td>
+                                    <td>{{ student.admission_date }}</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Approved
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-info"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#viewModal{{ student.id }}">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button type="button" class="btn btn-warning"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editModal{{ student.id }}">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button type="button" class="btn btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal{{ student.id }}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- View Details Modal -->
+                                <div class="modal fade" id="viewModal{{ student.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-info text-white">
+                                                <h5 class="modal-title">Student Details - {{ student.roll_number }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Personal Information</h6>
+                                                        <table class="table table-bordered">
+                                                            <tr><th>Student Name:</th><td>{{ student.student_name }}</td></tr>
+                                                            <tr><th>Father Name:</th><td>{{ student.father_name }}</td></tr>
+                                                            <tr><th>Date of Birth:</th><td>{{ student.date_of_birth }}</td></tr>
+                                                            <tr><th>Gender:</th><td>{{ student.gender }}</td></tr>
+                                                            <tr><th>Religion:</th><td>{{ student.religion }}</td></tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Academic Information</h6>
+                                                        <table class="table table-bordered">
+                                                            <tr><th>Roll No:</th><td>{{ student.roll_number }}</td></tr>
+                                                            <tr><th>Class:</th><td>{{ student.student_class }}</td></tr>
+                                                            <tr><th>Group:</th><td>{{ student.group }}</td></tr>
+                                                            <tr><th>School:</th><td>{{ student.school_name }}</td></tr>
+                                                            <tr><th>Admission Date:</th><td>{{ student.admission_date }}</td></tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-3">
+                                                    <div class="col-12">
+                                                        <h6>Contact Information</h6>
+                                                        <table class="table table-bordered">
+                                                            <tr><th>Address:</th><td>{{ student.address }}</td></tr>
+                                                            <tr><th>Phone:</th><td>{{ student.phone_number }}</td></tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="alert alert-success mt-3">
+                                                    <h6><i class="fas fa-key"></i> Login Credentials</h6>
+                                                    <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+                                                    <p><strong>Password:</strong> <code>{{ student.password }}</code></p>
+                                                    <small>Student can use these credentials to access the student portal.</small>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal{{ student.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete student <strong>{{ student.student_name }}</strong>?</p>
+                                                <div class="alert alert-warning">
+                                                    <i class="fas fa-exclamation-triangle"></i> 
+                                                    This will permanently delete the student record and all associated data.
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{{ url_for('delete_student', student_id=student.id) }}" style="display: inline;">
+                                                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h4>No Students Found</h4>
+                        <p class="text-muted">No students match your search criteria.</p>
+                        <a href="{{ url_for('manage_students') }}" class="btn btn-primary">
+                            <i class="fas fa-refresh"></i> Show All Students
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+    }
+    .badge {
+        font-size: 0.7em;
+    }
+    code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 0.8em;
+    }
+</style>
+{% endblock %}

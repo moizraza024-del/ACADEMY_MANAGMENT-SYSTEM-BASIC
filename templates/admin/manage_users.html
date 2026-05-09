@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-user-shield"></i> Manage Admin Users</h3>
+                            <p class="text-muted mb-0">Manage administrator accounts and permissions</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Dashboard
+                            </a>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                                <i class="fas fa-plus"></i> Add Admin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x"></i>
+                    <h4>{{ admins|length }}</h4>
+                    <p>Total Admins</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-2x"></i>
+                    <h4>{{ active_admins }}</h4>
+                    <p>Active Now</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-2x"></i>
+                    <h4>{{ recent_admins }}</h4>
+                    <p>Recent Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-2x"></i>
+                    <h4>Level 1</h4>
+                    <p>Security Level</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Add New Administrator</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST" action="{{ url_for('add_admin_user') }}">
+                    <div class="modal-body">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.username.label(class="form-label") }}
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                {{ form.username(class="form-control", placeholder="Enter username") }}
+                            </div>
+                            {% if form.username.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.username.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                {{ form.password(class="form-control", placeholder="Enter password") }}
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">Minimum 6 characters required</small>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            New admin will have full access to all system features.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create Admin</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Users Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Administrator Accounts ({{ admins|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if admins %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Username</th>
+                                    <th>Account Created</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admins %}
+                                <tr {% if admin.id == current_user.id %}class="table-active"{% endif %}>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <strong>{{ admin.username }}</strong>
+                                        {% if admin.id == current_user.id %}
+                                            <span class="badge bg-info ms-1">You</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ admin.created_at.strftime('%d/%m/%Y %I:%M %p') }}</td>
+                                    <td>
+                                        {% if admin.last_login %}
+                                            {{ admin.last_login.strftime('%d/%m/%Y %I:%M %p') }}
+                                        {% else %}
+                                            <span class="text-muted">Never</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if admin.id == current_user.id %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-circle"></i> Online
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-circle"></i> Offline
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-warning"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#changePasswordModal{{ admin.id }}"
+                                                    {% if admin.id != current_user.id %}disabled{% endif %}>
+                                                <i class="fas fa-key"></i> Password
+                                            </button>
+                                            {% if admin.id != current_user.id %}
+                                            <button type="button" class="btn btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteUserModal{{ admin.id }}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                            {% else %}
+                                            <button type="button" class="btn btn-outline-secondary" disabled>
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Change Password Modal -->
+                                <div class="modal fade" id="changePasswordModal{{ admin.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-warning text-dark">
+                                                <h5 class="modal-title">Change Password</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="POST" action="{{ url_for('change_admin_password', admin_id=admin.id) }}">
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Current Password</label>
+                                                        <input type="password" class="form-control" name="current_password" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">New Password</label>
+                                                        <input type="password" class="form-control" name="new_password" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Confirm New Password</label>
+                                                        <input type="password" class="form-control" name="confirm_password" required>
+                                                    </div>
+                                                    <div class="alert alert-info">
+                                                        <i class="fas fa-info-circle"></i>
+                                                        Password must be at least 6 characters long.
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-warning">Change Password</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete User Modal -->
+                                {% if admin.id != current_user.id %}
+                                <div class="modal fade" id="deleteUserModal{{ admin.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete admin user <strong>"{{ admin.username }}"</strong>?</p>
+                                                <div class="alert alert-warning">
+                                                    <i class="fas fa-exclamation-triangle"></i> 
+                                                    This action cannot be undone. The user will lose all access to the system.
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{{ url_for('delete_admin_user', admin_id=admin.id) }}" style="display: inline;">
+                                                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h4>No Admin Users</h4>
+                        <p class="text-muted">No administrator accounts found.</p>
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                            <i class="fas fa-plus"></i> Add First Admin
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Information -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Security Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Use strong, unique passwords for admin accounts</li>
+                        <li>Regularly update passwords</li>
+                        <li>Don't share admin credentials</li>
+                        <li>Remove inactive admin accounts</li>
+                        <li>Monitor admin activities regularly</li>
+                        <li>Use different passwords for different admin accounts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-cog"></i> Permission Levels</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Super Admin</h6>
+                            <small class="text-muted">Full system access including user management</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Admin</h6>
+                            <small class="text-muted">Can manage students, tests, and results</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">View Only</h6>
+                            <small class="text-muted">Can view data but cannot make changes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Default Credentials -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-key"></i> Default Login Credentials</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Important Security Notice</h6>
+                        <p class="mb-2">The default admin account is created automatically when the system is first run:</p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Username:</strong> <code>admin</code><br>
+                                <strong>Password:</strong> <code>admin123</code>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Action Required:</strong> Change the default password immediately after first login.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+    }
+    .badge {
+        font-size: 0.7em;
+    }
+    .table-active {
+        background-color: #e3f2fd !important;
+    }
+    .input-group-text {
+        background-color: #f8f9fa;
+    }
+    code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+</style>
+{% endblock %}

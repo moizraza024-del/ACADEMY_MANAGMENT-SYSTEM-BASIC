@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}My Results - Student Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="mb-1"><i class="fas fa-chart-line"></i> My Results</h3>
+                            <p class="text-muted mb-0">View your academic performance and test results</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Dashboard
+                            </a>
+                            <a href="{{ url_for('results') }}?roll_number={{ student.roll_number }}" 
+                               class="btn btn-success" target="_blank">
+                                <i class="fas fa-print"></i> Print Result
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-2x"></i>
+                    <h4>{{ test_results|length }}</h4>
+                    <p>Tests Published</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-star fa-2x"></i>
+                    <h4>{{ best_grade }}</h4>
+                    <p>Best Grade</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-2x"></i>
+                    <h4>{{ average_percentage }}%</h4>
+                    <p>Average %</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-2x"></i>
+                    <h4>{{ position }}</h4>
+                    <p>Class Position</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Results -->
+    {% if test_results %}
+        {% for test in test_results %}
+        <div class="card mb-4">
+            <div class="card-header {% if test.overall_percentage >= 90 %}bg-success{% elif test.overall_percentage >= 80 %}bg-primary{% elif test.overall_percentage >= 70 %}bg-info{% elif test.overall_percentage >= 60 %}bg-warning{% elif test.overall_percentage >= 50 %}bg-orange{% else %}bg-danger{% endif %} text-white">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-alt"></i> {{ test.test_name }}
+                            <small class="ms-2">- {{ test.test_date }}</small>
+                        </h5>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <span class="badge bg-light text-dark fs-6">
+                            Overall: {{ "%.2f"|format(test.overall_percentage) }}% | Grade: {{ test.overall_grade }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Subject-wise Marks -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Marks Obtained</th>
+                                <th>Total Marks</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subject in test.subjects %}
+                            <tr>
+                                <td>
+                                    <strong>{{ subject.subject_name }}</strong>
+                                </td>
+                                <td>{{ subject.marks_obtained }}</td>
+                                <td>{{ subject.total_marks }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if subject.percentage >= 90 %}bg-success
+                                        {% elif subject.percentage >= 80 %}bg-primary
+                                        {% elif subject.percentage >= 70 %}bg-info
+                                        {% elif subject.percentage >= 60 %}bg-warning
+                                        {% elif subject.percentage >= 50 %}bg-orange
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ "%.2f"|format(subject.percentage) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>{{ subject.grade }}</strong>
+                                </td>
+                                <td>
+                                    {% if subject.percentage >= 90 %}
+                                        <span class="text-success">Excellent</span>
+                                    {% elif subject.percentage >= 80 %}
+                                        <span class="text-primary">Very Good</span>
+                                    {% elif subject.percentage >= 70 %}
+                                        <span class="text-info">Good</span>
+                                    {% elif subject.percentage >= 60 %}
+                                        <span class="text-warning">Satisfactory</span>
+                                    {% elif subject.percentage >= 50 %}
+                                        <span class="text-orange">Need Improvement</span>
+                                    {% else %}
+                                        <span class="text-danger">Poor</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-secondary fw-bold">
+                            <tr>
+                                <td>Total/Average</td>
+                                <td>{{ test.total_obtained }}</td>
+                                <td>{{ test.total_marks }}</td>
+                                <td>{{ "%.2f"|format(test.overall_percentage) }}%</td>
+                                <td>{{ test.overall_grade }}</td>
+                                <td>
+                                    {% if test.overall_percentage >= 90 %}
+                                        <span class="text-success">Outstanding Performance</span>
+                                    {% elif test.overall_percentage >= 80 %}
+                                        <span class="text-primary">Excellent Work</span>
+                                    {% elif test.overall_percentage >= 70 %}
+                                        <span class="text-info">Good Performance</span>
+                                    {% elif test.overall_percentage >= 60 %}
+                                        <span class="text-warning">Satisfactory</span>
+                                    {% elif test.overall_percentage >= 50 %}
+                                        <span class="text-orange">Need to Improve</span>
+                                    {% else %}
+                                        <span class="text-danger">Requires Attention</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <h6><i class="fas fa-chart-bar"></i> Subject-wise Performance</h6>
+                        <div class="performance-bars">
+                            {% for subject in test.subjects %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>{{ subject.subject_name }}</small>
+                                    <small>{{ "%.2f"|format(subject.percentage) }}%</small>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar 
+                                        {% if subject.percentage >= 90 %}bg-success
+                                        {% elif subject.percentage >= 80 %}bg-primary
+                                        {% elif subject.percentage >= 70 %}bg-info
+                                        {% elif subject.percentage >= 60 %}bg-warning
+                                        {% elif subject.percentage >= 50 %}bg-orange
+                                        {% else %}bg-danger{% endif %}" 
+                                        style="width: {{ subject.percentage }}%">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-info-circle"></i> Test Summary</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Test Name:</strong></td>
+                                        <td>{{ test.test_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Date:</strong></td>
+                                        <td>{{ test.test_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Marks:</strong></td>
+                                        <td>{{ test.total_marks }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Obtained:</strong></td>
+                                        <td>{{ test.total_obtained }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Percentage:</strong></td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if test.overall_percentage >= 90 %}bg-success
+                                                {% elif test.overall_percentage >= 80 %}bg-primary
+                                                {% elif test.overall_percentage >= 70 %}bg-info
+                                                {% elif test.overall_percentage >= 60 %}bg-warning
+                                                {% elif test.overall_percentage >= 50 %}bg-orange
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ "%.2f"|format(test.overall_percentage) }}%
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Grade:</strong></td>
+                                        <td><strong>{{ test.overall_grade }}</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <!-- No Results Available -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                    <h4>No Results Available</h4>
+                    <p class="text-muted">
+                        You don't have any published results yet. Results will appear here once they are published by the administration.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary">
+                            <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+                        </a>
+                        <a href="{{ url_for('results') }}" class="btn btn-success">
+                            <i class="fas fa-search"></i> Check Public Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Performance Trends -->
+    {% if test_results|length > 1 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Performance Trend</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Test Name</th>
+                                    <th>Date</th>
+                                    <th>Total Marks</th>
+                                    <th>Obtained</th>
+                                    <th>Percentage</th>
+                                    <th>Grade</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in test_results %}
+                                <tr>
+                                    <td>{{ test.test_name }}</td>
+                                    <td>{{ test.test_date }}</td>
+                                    <td>{{ test.total_marks }}</td>
+                                    <td>{{ test.total_obtained }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if test.overall_percentage >= 90 %}bg-success
+                                            {% elif test.overall_percentage >= 80 %}bg-primary
+                                            {% elif test.overall_percentage >= 70 %}bg-info
+                                            {% elif test.overall_percentage >= 60 %}bg-warning
+                                            {% elif test.overall_percentage >= 50 %}bg-orange
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ "%.2f"|format(test.overall_percentage) }}%
+                                        </span>
+                                    </td>
+                                    <td><strong>{{ test.overall_grade }}</strong></td>
+                                    <td>
+                                        {% if loop.index > 1 %}
+                                            {% set prev_test = test_results[loop.index0 - 1] %}
+                                            {% set progress = test.overall_percentage - prev_test.overall_percentage %}
+                                            {% if progress > 0 %}
+                                                <span class="text-success">
+                                                    <i class="fas fa-arrow-up"></i> +{{ "%.2f"|format(progress) }}%
+                                                </span>
+                                            {% elif progress < 0 %}
+                                                <span class="text-danger">
+                                                    <i class="fas fa-arrow-down"></i> {{ "%.2f"|format(progress) }}%
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">No change</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">First test</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Important Notes -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Important Notes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Results are published by academy administration</li>
+                                <li>Only visible tests are shown here</li>
+                                <li>Contact administration for any result discrepancies</li>
+                                <li>Keep checking for new result updates</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Grades are calculated automatically based on percentage</li>
+                                <li>Overall percentage is calculated from total marks</li>
+                                <li>Performance trends help track your progress</li>
+                                <li>Use this information to improve weak areas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-orange {
+        background-color: #fd7e14 !important;
+    }
+    .text-orange {
+        color: #fd7e14 !important;
+    }
+    .performance-bars .progress {
+        background-color: #e9ecef;
+    }
+    .table th {
+        font-weight: 600;
+    }
+    .card-header h5 {
+        font-weight: 600;
+    }
+    .progress-bar {
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
